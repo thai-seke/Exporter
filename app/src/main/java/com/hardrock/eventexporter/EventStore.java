@@ -5,7 +5,7 @@ import java.text.*;
 public class EventStore {
  public static class Item { public String title,date,time; Item(String a,String b,String c){title=a;date=b;time=c;} }
  public static final LinkedHashMap<String,Item> items=new LinkedHashMap<>();
- private static final Pattern DATE=Pattern.compile("(?i)(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:,?\\s+20\\d{2})?");
+ private static final Pattern DATE=Pattern.compile("(?i)(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:,?\\s+20\\d{2})?");
  private static final Pattern TIME=Pattern.compile("(?i)\\b\\d{1,2}(?::\\d{2})?\\s*(?:am|pm)(?:\\s*[-–]\\s*\\d{1,2}(?::\\d{2})?\\s*(?:am|pm))?");
  public static synchronized void ingest(List<String> lines){ List<String> clean=new ArrayList<>(new LinkedHashSet<>(lines)); for(int i=0;i<clean.size();i++){ Matcher dm=DATE.matcher(clean.get(i)); if(!dm.find())continue; String date=dm.group(),title=null,time=""; for(int j=Math.max(0,i-4);j<Math.min(clean.size(),i+6);j++){String s=clean.get(j).trim(); Matcher tm=TIME.matcher(s);if(tm.find()&&time.isEmpty())time=tm.group(); if(j<i && s.length()>=5 && s.length()<=110 && !DATE.matcher(s).find()&&!TIME.matcher(s).find()&&!s.matches("(?i)(reserved|offers|my offers|details|view|back|home|cancel|claim|redeem)"))title=s; } if(title!=null)items.put((title+"|"+date+"|"+time).toLowerCase(Locale.US),new Item(title,date,time)); } }
  private static String quote(String s){return "\""+s.replace("\"","\"\"")+"\"";}
